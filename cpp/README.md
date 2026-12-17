@@ -1,4 +1,4 @@
-# pricefeed: a C++17 stock price feed engine
+# pricefeed + edgar_monitor: C++20 market-data tools
 
 A small, multi-threaded market-data engine that streams stock prices from a **live** source, a **replay** of saved intraday bars, or a **simulator**, through a lock-free queue to pluggable sinks (CSV, console, your own callback).
 
@@ -14,9 +14,55 @@ A small, multi-threaded market-data engine that streams stock prices from a **li
 
 > **Data honesty:** the live source polls Yahoo Finance's public chart endpoint. It is free and unofficial and gives **near-real-time snapshots** (last trade, vendor timestamp, session volume), not an exchange tick-by-tick feed. A true tick or order-book feed needs a paid vendor (e.g. Databento, Polygon, or exchange direct feeds such as Nasdaq ITCH). The `Source` interface is where such an adapter would plug in.
 
+## `edgar_monitor`: live 8-K reaction monitor
+
+Connects the study (`docs/real_data_findings.md`) to live data:
+
+```
+ EDGAR thread                                   tracker thread (main)
+ ┌──────────────────────────────┐  mutex queue  ┌─────────────────────────────────────────────┐
+ │ poll SEC "current filings"   │ ────────────▶ │ poll 1-min bars (incl. extended hours) for  │
+ │ Atom feed (8-K), dedupe by   │   (low rate)  │ every active ticker + SPY, in parallel      │
+ │ accession, CIK→ticker, item  │               │ → abnormal move at +1/5/15/30/60 min        │
+ │ codes, detection latency;    │               │ → overnight gap, open→10:00, 10:00→now      │
+ │ earnings/Reg FD: fetch Ex.99 │               │ → × typical move for that item (study)      │
+ │ → "guidance raised" flag     │               │ → study-rule alert; dashboard + CSV logs    │
+ └──────────────────────────────┘               └─────────────────────────────────────────────┘
+```
+
+```bash
+cpp/build/edgar_monitor --tickers-file data/raw/company_tickers.json --lookback-min 120 \
+    --sec-ua "Your Name your.email@domain.com"
+```
+
+Example (live, 17 Dec 2026, after the close):
+
+```
+Accepted ET    Ticker Items          Type          Gd   Price AbnNow   +1m   +5m  +15m  +30m  +60m   Gap   o30 10:00>  xTyp  Signal
+12-17 17:13:48 BB     2.02,9.01      earnings      UP   11.57    +51   -15   +39  +149     .     .     .     .     .   0.2  after-hours up on earnings: watch the open
+12-17 16:50:08 ONTO   7.01           Reg FD discl   -  190.31   -203    -0  -205  -201  -201     .     .     .     .   3.2  [UNUSUAL]
+12-17 16:37:11 BOX    8.01           other events   -   45.07   -285    -0    +2    +2  -284  -281     .     .     .   5.5  [UNUSUAL]
+12-17 16:15:11 NKE    2.02,9.01      earnings      no   32.90   -340  +124  -261   -80  -258  -225     .     .     .   1.2
+```
+
+| Column | Meaning |
+|---|---|
+| Gd | guidance-raised flag from the press release (Exhibit 99): `UP`, `no`, `-` = not checked |
+| AbnNow, +Nm | log return vs. the last bar closed before acceptance, minus SPY's (bps) |
+| Gap / o30 / 10:00> | for filings outside 09:30–16:00 ET: prev close→open, open→10:00, 10:00→now (all minus SPY) |
+| xTyp | \|gap\| (or \|move\|) ÷ the study's median gap for that item type; ≥ 2 is flagged `[UNUSUAL]` |
+| Signal | the study's rule: earnings 8-K outside market hours + positive gap → long from 10:00 (backtest +70 bps to next close, t = 2.45, **one season, research only**) |
+
+Logs (`--out-dir`, default `monitor_out/`):
+- `filings.csv`: every 8-K seen, with **detection latency** (first seen − EDGAR acceptance). `backfilled=1` rows were already in the feed at startup and are excluded from latency stats.
+- `reactions.csv`: reaction snapshot per tracked filing per poll.
+- `ticks.csv`: 1-min bar closes streamed through the engine's CSV sink.
+
+Design notes: exhibit-only amendments (item 9.01 alone) are logged but not tracked. SEC requests stay under 5/s (fair-access limit 10/s; set `--sec-ua` to your own contact as SEC asks). Yahoo requests are capped at 4/s, so a 17-symbol poll takes ~4 s. Bars are stamped at bar start and used only once closed (no look-ahead). Live abnormal returns use β = 1 vs SPY; the study's date-matched benchmark isn't available in real time.
+
 ## Build & test
 
-Requires a C++17 compiler, CMake ≥ 3.16 and libcurl (`apt-get install libcurl4-openssl-dev`).
+Requires a C++20 compiler, CMake ≥ 3.16 and libcurl (`apt-get install libcurl4-openssl-dev`).
 
 ```bash
 cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release

@@ -139,3 +139,22 @@ A: No. It gives polled snapshots from an unofficial endpoint, with vendor delay 
 
 **Q: How would you make it production-grade?**
 A: Kernel bypass (Onload/ef_vi/DPDK), binary protocols, core pinning and `isolcpus`, huge pages, PTP hardware timestamps, a memory-mapped journal for deterministic replay, and an order-book builder in place of last-price ticks.
+
+---
+
+## 7. The live 8-K monitor (`cpp/build/edgar_monitor`): questions to expect
+
+**Q: What does it do, in one sentence?**
+A: It watches SEC EDGAR's live 8-K feed, maps each filing to a ticker, pulls the press release to flag guidance raises, and tracks the market-adjusted price reaction (+1 to +60 min, then the overnight gap and the 10:00 follow-through), alerting when my backtested rule triggers.
+
+**Q: How fast do you see a filing?**
+A: The EDGAR Atom feed showed a filing accepted at 17:27:41 ET by 17:30:37, so the feed itself lags about 1–3 minutes, plus my poll interval (15 s). I log detection latency for every filing. A real desk would use the SEC's PDS push feed or a vendor's machine-readable news, where the delay is milliseconds. That gap is exactly why the edge has to be in the *slow* part of the reaction (10:00 → next close), not the first seconds.
+
+**Q: Why a mutex between the EDGAR and price threads when you built a lock-free queue?**
+A: Use the right tool for the rate. 8-Ks arrive a few per minute, so a mutex costs nothing measurable, and `Filing` holds strings (not trivially copyable). The lock-free SPSC queue is for the tick path, where rates are high.
+
+**Q: You found a bug while testing it. What was it?**
+A: `map.emplace(f.accession, Tracked{std::move(f)})`. Function-argument evaluation order is unspecified, so the move could run before the key was copied, and every filing was keyed on an empty string. Only one row showed up. The empty accession column in the CSV log gave it away. The fix was to copy the key first.
+
+**Q: How do you avoid look-ahead in a live monitor?**
+A: A 1-min bar is stamped at its start and used only once it has closed (ts + 60 s ≤ now). The baseline is the last bar closed *before* the acceptance time, and checkpoints use the last bar closed by acceptance + N minutes. The unit tests check this on a synthetic after-close earnings path with known answers.
