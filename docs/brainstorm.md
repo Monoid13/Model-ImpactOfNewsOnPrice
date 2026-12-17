@@ -1,5 +1,7 @@
 # How News Moves Prices at High Frequency: Research Notes & Brainstorm
 
+> See `research_review.md` for the sourced literature review and the ranked list of ideas that came out of it.
+
 ## 1. The core question, made precise
 
 "Does news move prices?" is too vague to test. A useful decomposition:
@@ -26,7 +28,7 @@ At HFT horizons (ms to minutes) the main questions are **when** the price moves,
 | HFTs trade ahead of and in the direction of news, using machine-readable feeds | Brogaard, Hendershott & Riordan (2014); Groß-Klußmann & Hautsch (2011) | The "first move" is fast; slower signals must come from the second-order effects |
 | Stale news (rehashes) still moves prices, then reverses | Tetlock (2011) | Novelty is a separate variable from sentiment |
 | Attention is limited: Friday or busy-day announcements cause underreaction | DellaVigna & Pollet (2009); Hirshleifer, Lim & Teoh (2009) | Competing news volume is a feature |
-| LLM embeddings / LLM-judged sentiment predict returns better than lexicons | Lopez-Lira & Tang (2023); Chen, Kelly & Xiu (2022) | Strong baseline, but alpha decays as everyone adopts it |
+| LLM embeddings / LLM-judged sentiment predict returns better than lexicons | Lopez-Lira & Tang (JFE 2026); Chen, Kelly & Xiu (2022); Didisheim et al. (NBER 2026) | Strong baseline, but alpha decays as everyone adopts it |
 
 Takeaway: *naive sentiment → return* is a crowded, mostly arbitraged signal at HFT speed. The interesting work is in **conditioning variables** and **mechanism**.
 
