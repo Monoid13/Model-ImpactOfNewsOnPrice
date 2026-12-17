@@ -117,3 +117,25 @@ A: Sample length: 60 days of intraday data, so ~40 sessions of clusters, mostly 
 - **Information ratio**: IR ≈ IC × √breadth (Grinold).
 - **Why winsorise?** Fat tails: a handful of ±20% earnings gaps dominate OLS. Winsorising at 0.5% keeps signs and ranks.
 - **Why market-adjust with an intraday β?** Daily β over 40 days is noisy; 5-min β has ~3,000 obs per stock. Drop the overnight bar to avoid news jumps.
+
+---
+
+## 6. The C++ feed engine (`cpp/`): questions to expect
+
+**Q: Walk me through the architecture.**
+A: The producer thread runs the source (live HTTP poller, replay or simulator) and pushes trivially copyable `Tick`s into a lock-free SPSC ring buffer. The consumer thread pops them and fans out to sinks. One writer per index means acquire/release is enough, with no locks and no CAS in the hot path.
+
+**Q: Why are head and tail on separate cache lines?**
+A: False sharing. The producer writes head and the consumer writes tail. On one cache line, every write would invalidate the other core's copy and the line would ping-pong between cores. I also cache the remote index locally, so each side reads the shared atomic only when the queue *looks* full or empty.
+
+**Q: Your first benchmark dropped 80% of ticks. Why, and what did you do?**
+A: The consumer was the bottleneck: `std::ostream` formatting with `setprecision` per tick. I switched to `std::to_chars` into a 64 KiB buffer with block writes, which gave ~4× throughput (≈1.8 M ticks/s) and zero drops. I also split the overflow policy: drop for live data (never stall the network thread), block for replay (finite data, must not be lost).
+
+**Q: You report 35 ms queue latency at full speed but 8 µs at 50 k/s. Which is right?**
+A: Both. At saturation the queue is always full, so latency = depth ÷ throughput (Little's law: 65,536 ÷ 1.9 M/s ≈ 34 ms). That is queuing delay, not hop cost. At a realistic rate it's the hop: 41 µs with sleep-backoff, 7.7 µs busy-spinning on a shared VM. On an isolated, pinned core an SPSC hop is ~100 ns, and the remaining gap is VM scheduling and clock calls.
+
+**Q: Is Yahoo a real-time feed?**
+A: No. It gives polled snapshots from an unofficial endpoint, with vendor delay plus HTTP round-trip. I keep both the vendor and receive timestamps so the delay is measured, not assumed. For research-grade tick data I'd plug Databento/Polygon or ITCH into the same `Source` interface.
+
+**Q: How would you make it production-grade?**
+A: Kernel bypass (Onload/ef_vi/DPDK), binary protocols, core pinning and `isolcpus`, huge pages, PTP hardware timestamps, a memory-mapped journal for deterministic replay, and an order-book builder in place of last-price ticks.
