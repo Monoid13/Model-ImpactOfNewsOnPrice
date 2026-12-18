@@ -1,4 +1,4 @@
-# Model-NewsOnHFT
+# Model-ImpactOfNewsOnPrice
 
 How news moves stock prices, from milliseconds to months.
 
