@@ -1,0 +1,16 @@
+Overnight earnings announcers with >=2 clean peers: 648 (median 12 peers), 2026-10-21 to 2026-12-17
+
+## Peer CAR (prev close -> h) on announcer's overnight gap: the transfer clock
+  09:30: slope +0.0791 (t=+7.40)   share of close-to-close transfer:   81%
+  09:35: slope +0.0906 (t=+6.02)   share of close-to-close transfer:   93%
+  09:45: slope +0.0875 (t=+6.10)   share of close-to-close transfer:   89%
+  10:00: slope +0.0875 (t=+6.19)   share of close-to-close transfer:   89%
+  10:30: slope +0.0930 (t=+4.53)   share of close-to-close transfer:   95%
+  11:00: slope +0.0974 (t=+4.45)   share of close-to-close transfer:  100%
+  12:00: slope +0.0925 (t=+4.15)   share of close-to-close transfer:   95%
+  14:00: slope +0.0990 (t=+4.09)   share of close-to-close transfer:  101%
+  16:00: slope +0.0978 (t=+4.53)   share of close-to-close transfer:  100%
+
+  peer 09:35->close on [announcer gap, peer's own move to 09:35]: announcer gap -0.008 (t=-0.93), peer own +0.163 (t=+1.90)*
+  good (gap>0): peer 09:35->close on announcer gap +0.016 (t=+1.34) n=329
+  bad (gap<0): peer 09:35->close on announcer gap +0.017 (t=+0.58) n=319

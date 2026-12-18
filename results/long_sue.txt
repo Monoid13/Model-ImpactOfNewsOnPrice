@@ -1,0 +1,44 @@
+Earnings events with XBRL SUE: 24,957 (689 firms, 2011-2026)
+  rank correlation SUE vs R0: 0.098
+
+## U1/U2. By SUE decile: announcement reaction and drift (abnormal, bps)
+            R0    d1  d1_5  d1_20  d1_60     n
+sue_dec                                       
+1       -101.0  -6.0  -5.0   10.0   13.0  2524
+2        -66.0  -4.0   8.0   -6.0   -3.0  2495
+3        -22.0  -4.0 -12.0  -13.0   19.0  2485
+4        -21.0  -1.0  -6.0    6.0  -15.0  2495
+5         10.0  -8.0  -2.0   10.0   42.0  2500
+6         40.0  -0.0  -1.0  -10.0    9.0  2473
+7         39.0   9.0  23.0   37.0   39.0  2489
+8         47.0  11.0  25.0   43.0   58.0  2491
+9         59.0  11.0  24.0   44.0   64.0  2489
+10       112.0   3.0   9.0   40.0   55.0  2516
+  Top minus bottom SUE decile (t, clustered by date):
+    R0    :  +212.3 bps (t=+11.84)
+    d1    :    +9.0 bps (t=+1.35)
+    d1_5  :   +13.9 bps (t=+1.14)
+    d1_20 :   +29.6 bps (t=+1.36)
+    d1_60 :   +42.1 bps (t=+1.20)
+  By period, D10-D1 for d1_60 (classic PEAD) and R0:
+    2010-2014: R0   +193 (t=+5.3)   d1_60    +33 (t=+0.5)  n=953
+    2015-2019: R0   +184 (t=+6.1)   d1_60    +60 (t=+1.1)  n=1653
+    2020-2023: R0   +245 (t=+7.2)   d1_60    +62 (t=+0.8)  n=1360
+    2024-2026: R0   +258 (t=+5.5)   d1_60     -4 (t=-0.0)  n=973
+
+## U3. Horse race: drift on [SUE rank, R0 rank] (ranks in [-0.5, 0.5]; coefficient = top-minus-bottom, bps)
+  d1    : SUE +17.458 (t=+3.35)***   R0 +6.003 (t=+0.97)
+  d1_5  : SUE +28.553 (t=+2.86)***   R0 +11.207 (t=+1.04)
+  d1_20 : SUE +54.328 (t=+3.09)***   R0 +33.598 (t=+1.73)*
+  d1_60 : SUE +56.346 (t=+2.03)**   R0 +89.681 (t=+2.88)***
+    2010-2014 d1_20: SUE +80.561 (t=+2.95)***   R0 +19.444 (t=+0.58)
+    2015-2019 d1_20: SUE +138.476 (t=+5.57)***   R0 +50.034 (t=+1.84)*
+    2020-2023 d1_20: SUE -9.093 (t=-0.22)   R0 +54.041 (t=+1.24)
+    2024-2026 d1_20: SUE -19.534 (t=-0.44)   R0 -8.144 (t=-0.16)
+
+## U4. Disagreement between fundamentals and price (top/bottom 30% within quarter)
+  good SUE, good price   n= 2583  R0   +669 (t=+74.2)  d1_5    +22 (t=+2.7)  d1_20    +59 (t=+3.8)  d1_60   +128 (t=+4.9)
+  good SUE, BAD price    n= 1938  R0   -653 (t=-57.3)  d1_5    +19 (t=+1.9)  d1_20    +28 (t=+1.7)  d1_60     -9 (t=-0.3)
+  bad SUE, GOOD price    n= 1867  R0   +643 (t=+69.5)  d1_5     +5 (t=+0.5)  d1_20    +12 (t=+0.7)  d1_60    +25 (t=+0.9)
+  bad SUE, bad price     n= 2553  R0   -672 (t=-67.0)  d1_5     -6 (t=-0.7)  d1_20    -12 (t=-0.8)  d1_60    +36 (t=+1.4)
+  If drift follows SUE when they disagree, the price reaction was wrong (fundamentals win); if it follows R0, the market knew something EPS did not show (e.g. guidance).
