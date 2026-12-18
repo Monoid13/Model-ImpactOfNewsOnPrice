@@ -102,15 +102,24 @@ Intraday earnings 8-Ks fell from **21.5% (2005–09) to 2.1% (2025–26)**. Near
 - **Bad-news transfer slightly over-reacts:** peers of bottom-quintile announcers recover 8.5 bps over D+2..D+5 (t = 3.6).
 - **No late-announcer over-reaction** (Thomas & Zhang 2008): the transfer-day move does not predict the late announcer's own reaction (t = 0.5, n = 181,811). That fits Chung, Hrazdil & Trottier (2015), who found the anomaly decayed.
 
-### 9. Text across 22 years
-See the section added below once `text_long.py` completes.
+### 9. Text across 22 years: hard facts beat tone, and everything is priced by the day-0 close
+Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per year, 2005–2026), with the same features as the 2026 study:
+- **"Guidance raised" flag** (hand-audited precision ~80%):
+  - predicts the announcement reaction R0 at **+37 bps per sd (t = 5.8)**;
+  - positive and significant in **every period** (2005–09 +33, 2010–14 +40, 2015–19 +24, 2020–23 +43, 2024–26 +52 bps);
+  - the share of releases that raise guidance grew from 12% to 21%.
+- **Loughran-McDonald tone:** +16 bps per sd (t = 2.4) overall, but **not significant in any single period**. Negative-word share and numeric density add little.
+- **After day 0, no text feature predicts returns** once R0 is controlled for (guidance: next day t = 1.1, days 1–5 t = 0.1, days 1–20 t = −1.1). The market finishes incorporating the text by the close of the announcement day.
+  - This matches the 2026 intraday result, where the guidance flag predicted the first 30 minutes after the open but not the next day.
+  - The text-based opportunity, if any, is *intraday on day 0*, which needs low latency. It is not a multi-day drift.
+- Within good-news events, guidance raisers drift slightly more over days 1–5 (+17.9 vs +14.1 bps), a difference too small to be significant.
 
 ## Threats to validity (in order of importance)
 1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years. Mitigations: per-period estimates and short horizons. A clean fix needs delisted-firm prices (CRSP).
 2. **Open-price noise in daily data** biases day-0 continuation toward reversal. Handled with the no-news placebo and the 9:35 design.
 3. **Event timing:** the 8-K can lag the press release, so timing-suspect events (11–17%) were dropped. Residual misclassification dilutes day-0 effects toward zero.
 4. **No analyst consensus data:** the return-based news measure confounds news with noise. This is standard, but it means "drift" partly measures noise-trading reversal and continuation.
-5. **Multiple testing:** about 60 regressions. Results with |t| < 3 are suggestive. The robust ones are the speed trend, day-0 transfer, good-news drift in 2005–19, and the no-news placebo.
+5. **Multiple testing:** about 60 regressions. Results with |t| < 3 are suggestive. The robust ones are the speed trend, day-0 transfer, good-news drift in 2005–19, the guidance flag on R0 (t = 5.8, every period), and the no-news placebo.
 
 ## Sources (beyond the earlier reviews)
 - Hirshleifer, Lim & Teoh (2009), *Driven to Distraction* ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:64:y:2009:i:5:p:2289-2325))
