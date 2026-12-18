@@ -9,7 +9,7 @@ Measures in event time (lags -10..+10), relative to each event's baseline window
   * effective spread: Abdi & Ranaldo (2017) close-high-low estimator,
         s^2 = 4 E[(c_t - eta_t)(c_t - eta_{t+1})],  eta = (ln H + ln L)/2
     averaged across events, s = sqrt(max(s^2, 0)).
-    CAVEAT (found here): for large caps the estimator is too noisy (true spreads
+    Note: for large caps the estimator is too noisy (true spreads
     of a few bps are swamped by volatility). Reported, but not interpreted.
 
 Test (Lee, Mucklow & Ready 1993): does pre-announcement abnormal volume scale with

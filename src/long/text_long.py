@@ -7,7 +7,7 @@ Takes a stratified random sample of overnight, timing-consistent earnings 8-Ks
 the same features as src/real/text_features.py, and tests whether they predict
   (a) the announcement reaction R0 (gap + day-0 intraday), and
   (b) the post-announcement drift (d1, d1_5, d1_20) controlling for R0,
-overall and by period. The one-season result was: tone useless, "guidance raised"
+overall and by period. In the Oct-Dec 2026 intraday sample: tone useless, "guidance raised"
 predicts the gap and the first 30 minutes after the open.
 """
 
