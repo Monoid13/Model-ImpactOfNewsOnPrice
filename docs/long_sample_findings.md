@@ -19,6 +19,7 @@ python src/long/text_long.py
 python src/long/fetch_xbrl.py && python src/long/sue.py && python src/long/fig_drift_decay.py
 python src/long/item_study.py
 python src/long/liquidity.py && python src/long/drift_break.py
+python src/macro/fetch_macro.py && python src/macro/macro_study.py && python src/macro/fig_beta.py
 cd src/real && python intraday_spillover.py
 ```
 
@@ -146,6 +147,8 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
   - Bad-news items are more often filed after the close: delisting notices 78% (20% on Friday nights), restatements 76%, versus 43% for Reg FD disclosures.
   - Lee, Mucklow & Ready (1993), spreads and depths around earnings ([RFS](https://econpapers.repec.org/RePEc:oup:rfinst:v:6:y:1993:i:2:p:345-74)); Krinsky & Lee (1996) ([JF](https://ideas.repec.org/a/bla/jfinan/v51y1996i4p1523-35.html)); Yohn (1998) ([RQFA](https://ideas.repec.org/a/kap/rqfnac/v11y1998i2p165-82.html))
 - Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
+- Savor & Wilson (2013), macro announcement premium, JFQA; Savor & Wilson (2014), *Asset Pricing: A Tale of Two Days*, JFE (cited from memory)
+- Lucca & Moench (2015), *The Pre-FOMC Announcement Drift* ([NY Fed SR512](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf)); [Liberty Street Economics 2018 update](https://libertystreeteconomics.newyorkfed.org/2018/11/the-pre-fomc-announcement-drift-more-recent-evidence.html)
 - Lerman & Livnat (2010) also find good news in 8-Ks generates larger event-date reactions than bad news, which they attribute to management releasing good news earlier.
 
 ### 12. Survivorship placebo: is the good-news drift an artefact?
@@ -184,6 +187,28 @@ Rolling 8-quarter windows of the 20-day drift after "agree-good" news (top-30% S
 
 ![break](../results/fig_long_drift_break.png)
 
+### 15. Macro news: FOMC, jobs (NFP) and CPI announcements
+Calendars: 175 scheduled FOMC meetings (federalreserve.gov, 2005–2026), 226 Employment Situation and 225 CPI releases (bls.gov archive, 2008–2026). Market: SPY daily (and hourly for 2024–26); cross-section: the ~1,000-stock daily panel (`src/macro/fetch_macro.py`, `src/macro/macro_study.py`, `results/macro_study.txt`, fig. `fig_macro_beta.png`).
+- **FOMC days carry a premium; jobs and CPI days don't:**
+  - SPY earns **+23.5 bps on FOMC days vs +3.5 bps on other days (t = 2.1)**; NFP +5.7 and CPI +2.4 bps (n.s.).
+  - The 08:30 releases raise opening-gap volatility (|gap| 56 / 51 vs 44 bps) but not average returns.
+  - **The FOMC premium is concentrated in 2005–09** (+65 bps, t = 2.8). From 2010 it is insignificant (2015–19: −1 bps; 2020–26: +10 bps).
+- **Pre-FOMC drift (Lucca & Moench 2015):**
+  - the **overnight gap into FOMC days is still positive**: +21 bps (2005–14, t = 2.0), **+15.5 bps (2015–26, t = 2.7)**, +22 bps (2020–26, t = 2.6) vs ~+3 bps on other days;
+  - but with hourly bars (2024–26, 24 meetings), previous close → 13:30 is only +7 bps (t = 0.7), so the morning gives part of it back;
+  - after 13:30, FOMC days average −24 bps (t = −1.5). Low power.
+  - This is consistent with the New York Fed's 2018 note that the drift weakened after publication, but some of it remains in the overnight session.
+- **"Beta pays only when macro news arrives" (Savor & Wilson 2014) replicates:**
+  - each day I regressed firms' returns on their pre-estimated beta. The average slope is **+16.7 bps per unit beta on announcement days (t = 2.8)** and **−0.2 bps on other days (t = −0.1)**; on FOMC days alone, +43.9 bps (t = 3.9);
+  - by beta decile, announcement-day returns rise steadily **from 5 bps (lowest beta) to 29 bps (highest)**, while on other days every decile earns ~3 bps;
+  - the FOMC-day beta premium is strongest in 2005–09 (+98, t = 2.8), absent in 2015–19 (−2), and **back in 2020–26 (+56, t = 2.6)**, even though SPY's own FOMC-day return in 2020–26 is insignificant. High-beta (mostly tech/growth) stocks rallied on FOMC days beyond what the market move implies, which fits rate sensitivity rather than pure beta.
+- **No macro-day distraction for large caps:** earnings whose reaction day is an 08:30 NFP/CPI morning move *more*, not less (log|R0| +8%, t = 2.7), with no difference in drift (R0×macro +0.019, t = 0.7). Unlike same-day *earnings* clutter (§6), macro news does not dampen the reaction to firm news.
+- **Interpretation:** macro announcements resolve systematic uncertainty, so on those days prices reward systematic risk (beta). Firm news resolves idiosyncratic uncertainty, so it does not.
+  - The FOMC premium and the pre-FOMC drift were largest in the crisis years and have shrunk since they were published.
+  - The overnight pre-FOMC gap and the 2020–26 beta premium on FOMC days are the parts that still show up.
+
+![beta](../results/fig_macro_beta.png)
+
 ## Threats to validity (in order of importance)
 1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years, and (§12) makes bad-news moves look like they reverse. Mitigations: per-period estimates, short horizons, and the no-news placebo. A clean fix needs delisted-firm prices (CRSP).
 2. **Open-price noise in daily data** biases day-0 continuation toward reversal. Handled with the no-news placebo and the 9:35 design.
@@ -201,6 +226,8 @@ Rolling 8-quarter windows of the 20-day drift after "agree-good" news (top-30% S
 - Hou (2007), industry information diffusion ([RFS](https://ideas.repec.org/a/oup/rfinst/v20y2007i4p1113-1138.html))
 - Lee, Mucklow & Ready (1993), spreads and depths around earnings ([RFS](https://econpapers.repec.org/RePEc:oup:rfinst:v:6:y:1993:i:2:p:345-74)); Krinsky & Lee (1996) ([JF](https://ideas.repec.org/a/bla/jfinan/v51y1996i4p1523-35.html)); Yohn (1998) ([RQFA](https://ideas.repec.org/a/kap/rqfnac/v11y1998i2p165-82.html))
 - Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
+- Savor & Wilson (2013), macro announcement premium, JFQA; Savor & Wilson (2014), *Asset Pricing: A Tale of Two Days*, JFE (cited from memory)
+- Lucca & Moench (2015), *The Pre-FOMC Announcement Drift* ([NY Fed SR512](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf)); [Liberty Street Economics 2018 update](https://libertystreeteconomics.newyorkfed.org/2018/11/the-pre-fomc-announcement-drift-more-recent-evidence.html)
 - Lerman & Livnat (2010), *The New Form 8-K Disclosures* ([NYU](https://archive.nyu.edu/bitstream/2451/27579/2/SSRN-id1126816.pdf))
 - Brandt, Kishore, Santa-Clara & Venkatachalam, *Earnings Announcements are Full of Surprises* ([NYU](https://archive.nyu.edu/bitstream/2451/27578/2/SSRN-id1122463.pdf); [Quantpedia summary](https://quantpedia.com/strategies/post-earnings-announcement-effect/))
 - Siano (2025), LLM reading of earnings disclosures ([Management Science](https://ideas.repec.org/a/inm/ormnsc/v71y2025i11p9831-9855.html)); press-release structure ([arXiv 2509.24254](https://arxiv.org/abs/2509.24254)); guidance signals with LLMs ([arXiv 2612.17923](https://arxiv.org/html/2612.17923))

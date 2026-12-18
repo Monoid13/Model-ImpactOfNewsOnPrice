@@ -1,0 +1,51 @@
+SPY daily 2005-01-04..2026-12-17: FOMC days 175, NFP 220, CPI 207, other 4908
+
+## M1. SPY on announcement days vs other days (bps; t from a two-sample difference)
+  type       n   mean cc  mean gap  mean o->c   |cc|  |gap|   diff vs none (cc)
+  FOMC     175     +23.5     +18.2       +5.3     87     37   +20.0 (t=+2.13)
+  NFP      220      +5.7      +6.2       -0.5     88     56   +2.2 (t=+0.26)
+  CPI      207      +2.4      +2.0       +0.3     84     51   -1.1 (t=-0.12)
+  none    4908      +3.5      +2.5       +1.0     75     44   
+  By period, mean SPY return on announcement days (FOMC+NFP+CPI) vs other days (bps):
+    2005-2009: ann  +48.5 (n=81)  none  -2.0  diff t=+2.55
+    2010-2014: ann   +3.8 (n=154)  none  +5.7  diff t=-0.21
+    2015-2019: ann  +10.7 (n=153)  none  +3.5  diff t=+0.99
+    2020-2026: ann   -1.5 (n=214)  none  +6.0  diff t=-0.77
+  FOMC days only, by period (bps):
+    2005-2009: FOMC cc  +64.9 (gap +31.1, o->c +33.8) vs none  -2.0; diff t=+2.81  n=40
+    2010-2014: FOMC cc  +24.8 (gap +11.8, o->c +13.0) vs none  +5.7; diff t=+0.99  n=40
+    2015-2019: FOMC cc   -0.9 (gap  +6.5, o->c  -7.4) vs none  +3.5; diff t=-0.38  n=40
+    2020-2026: FOMC cc  +10.1 (gap +22.0, o->c -11.9) vs none  +6.0; diff t=+0.23  n=55
+  (No NFP/CPI dates before 2008: the BLS archive used starts in 2008.)
+
+## M2. Price of market beta by day type (daily cross-sectional slope of return on beta; bps per unit beta)
+  announcement days  mean slope  +16.7 bps (t=+2.80, days=598)
+  FOMC               mean slope  +43.9 bps (t=+3.85, days=171)
+  NFP                mean slope   +8.8 bps (t=+0.91, days=220)
+  CPI                mean slope   +2.5 bps (t=+0.26, days=207)
+  other days         mean slope   -0.2 bps (t=-0.09, days=4786)
+    2005-2009: FOMC-day beta slope  +98.2 (t=+2.8, n=36)
+    2010-2014: FOMC-day beta slope  +24.1 (t=+1.5, n=40)
+    2015-2019: FOMC-day beta slope   -1.6 (t=-0.1, n=40)
+    2020-2026: FOMC-day beta slope  +55.9 (t=+2.6, n=55)
+    2005-2009: ann  +80.9 (t=+3.1)   other  -2.6 (t=-0.5)
+    2010-2014: ann   +0.9 (t=+0.1)   other  +0.5 (t=+0.2)
+    2015-2019: ann  +11.9 (t=+1.6)   other  -1.7 (t=-0.5)
+    2020-2026: ann   +8.3 (t=+0.8)   other  +2.1 (t=+0.5)
+  Mean daily return by beta decile (bps):
+                   beta D1  beta D2  beta D3  beta D4  beta D5  beta D6  beta D7  beta D8  beta D9  beta D10
+announcement days      5.4      5.8      7.7      9.1     10.0     10.6     13.4     15.0     18.5      29.4
+other days             3.4      3.4      3.7      3.3      3.3      3.2      3.5      3.7      3.5       3.1
+
+## M3. Pre-FOMC drift with hourly SPY bars (previous close -> 13:30 ET on the meeting's last day)
+  FOMC days  pre (close t-1 -> 13:30):   +7.4 bps (t=+0.69, n=24)   13:30 -> close:  -24.2 bps (t=-1.47)
+  other days pre (close t-1 -> 13:30):   +5.7 bps (t=+1.68, n=697)   13:30 -> close:   -0.2 bps (t=-0.14)
+  window 2024-01-24..2026-12-17 (Yahoo hourly history limit). Lucca & Moench found ~+49 bps pre-FOMC (1994-2011); a small n here gives low power.
+
+## M4. Earnings reactions on macro-announcement days (distraction?)
+  any macro day: share 15.5%; median |R0| 334 vs 328 bps
+    d1_20 = b·R0 + c·R0·macro: R0 +0.019 (t=+2.04)**  R0×macro +0.018 (t=+0.77)
+    log|R0| on macro-day dummy: +0.014 (t=+0.54)  (negative = weaker immediate reaction)
+  08:30 NFP/CPI day (same morning as the gap): share 8.7%; median |R0| 354 vs 327 bps
+    d1_20 = b·R0 + c·R0·macro: R0 +0.020 (t=+2.22)**  R0×macro +0.019 (t=+0.66)
+    log|R0| on macro-day dummy: +0.081 (t=+2.70)***  (negative = weaker immediate reaction)
