@@ -18,6 +18,7 @@ python src/long/spillover.py
 python src/long/text_long.py
 python src/long/fetch_xbrl.py && python src/long/sue.py && python src/long/fig_drift_decay.py
 python src/long/item_study.py
+python src/long/liquidity.py && python src/long/drift_break.py
 cd src/real && python intraday_spillover.py
 ```
 
@@ -143,7 +144,9 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
 - **No reliable drift after non-earnings news:** pooled 20-day slope on the reaction ≈ 0 for good and bad news. "Other events" (8.01) drift −13 bps (t = −2.7), but with ~20 items tested that is within multiple-testing noise.
 - **Strategic timing is visible in the data:** mean reaction is **+4.7 bps for intraday filings (t = 3.4), −2.4 bps after the close (t = −2.3), −3.1 bps on Friday nights**. Better news goes out during trading hours and worse news after them, matching deHaan, Shevlin & Thornock and Patell & Wolfson.
   - Bad-news items are more often filed after the close: delisting notices 78% (20% on Friday nights), restatements 76%, versus 43% for Reg FD disclosures.
-  - Lerman & Livnat (2010) also find good news in 8-Ks generates larger event-date reactions than bad news, which they attribute to management releasing good news earlier.
+  - Lee, Mucklow & Ready (1993), spreads and depths around earnings ([RFS](https://econpapers.repec.org/RePEc:oup:rfinst:v:6:y:1993:i:2:p:345-74)); Krinsky & Lee (1996) ([JF](https://ideas.repec.org/a/bla/jfinan/v51y1996i4p1523-35.html)); Yohn (1998) ([RQFA](https://ideas.repec.org/a/kap/rqfnac/v11y1998i2p165-82.html))
+- Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
+- Lerman & Livnat (2010) also find good news in 8-Ks generates larger event-date reactions than bad news, which they attribute to management releasing good news earlier.
 
 ### 12. Survivorship placebo: is the good-news drift an artefact?
 If survivorship drove the good-news drift, large *no-news* up-moves at the same firms should drift too.
@@ -151,6 +154,35 @@ If survivorship drove the good-news drift, large *no-news* up-moves at the same 
 - **No-news down-moves *reverse*:** 60-day slope −0.48 (t = −2.2), mostly in 2005–14 (−0.84, t = −2.4). That is the survivorship signature: firms that fell and recovered are the ones in today's universe.
   - **This means "bad news doesn't drift" is partly caused by survivorship.** Relative to the placebo, bad earnings news *does* show continuation.
   - So the H1 asymmetry is weaker than the raw numbers suggest and should not be treated as established without delisted-firm data.
+
+### 13. Volume and volatility around earnings: activity builds two days early (2005–2026)
+42,500 overnight earnings 8-Ks, each measured against its own baseline (lags −60..−20) (`src/long/liquidity.py`, `results/long_liquidity.txt`, fig. `fig_long_volume_vol.png`).
+- **Profile:** volatility (squared high-low range) and volume are at baseline until day −2.
+  - They rise on day −1 (volatility 1.22×, volume 1.34×), peak on day 0 (**volatility 5.2×, volume 2.4×**), and return to baseline within about a week.
+  - Day 0 concentrates more and more of the stock's movement: its volatility multiple rose from 3.9× (2005–09) to 6.4× (2024–26).
+- **Pre-announcement trading anticipates *how big* the news will be, not *which way*:**
+  - abnormal volume over days −3..−1 rises ~1.2% per 1% of the coming announcement move (**t = 27**), significant in every period;
+  - abnormal pre-announcement volatility also rises (t = 9.7);
+  - but pre-announcement volume is unrelated to the *sign* of the coming move (t = 1.0).
+  - This is consistent with Lee, Mucklow & Ready (1993): trading anticipates the uncertainty, not leaked direction. Positioning and hedging ahead of uncertain news fit this; leakage of the direction does not.
+- **Spreads could not be measured reliably.** The Abdi–Ranaldo (2017) close-high-low estimator is too noisy for large caps (true spreads of a few bps are swamped by volatility; the profile jumps between adjacent days and is undefined in 2015–19). Testing the predicted spread widening (Lee et al. 1993; Yohn 1998) needs quote data (TAQ).
+- **Mistake caught:** an earlier version scaled volatility by the baseline *mean* of a skewed squared range but reported *medians*, which made every day look ~0.7× "baseline" and invented a "pre-announcement quiet period". With a median baseline the pre-period sits at ~1×. There is no quiet period.
+
+![volume-vol](../results/fig_long_volume_vol.png)
+
+### 14. When did the earnings drift stop? (rolling estimates)
+Rolling 8-quarter windows of the 20-day drift after "agree-good" news (top-30% SUE and top-30% announcement return) (`src/long/drift_break.py`, `results/long_drift_break.txt`, fig. `fig_long_drift_break.png`).
+- The drift rose from about +50 to +175 bps between 2013 and 2019, then **collapsed through 2020–21 to about 0**, **partly revived in 2023–24 (+60 to +90 bps, t up to 2.3)**, and is near zero or negative in windows ending in 2026.
+- **Best single break: 2020Q2** (+111 → +1 bps, t = −3.5; a searched break needs t ≳ 3 to be convincing, so this is borderline-significant).
+  - Breaks at **Oct 2019 (zero-commission retail brokerage)** and **Mar 2020 (COVID)** fit almost equally well (t ≈ −3.3); they are five months apart and can't be told apart with this data.
+  - A break at **Nov 2022 (ChatGPT)** fits worse (t = −1.9), so the decline is not mainly an LLM-adoption effect, unlike the LLM-signal decay in Lopez-Lira & Tang. The 2025–26 fade could be, but it is too recent to test.
+- The good-news slope on R0 tells the same story (peak 2016–19, near zero 2020–23, brief 2024 rebound).
+- **Interpretation (hypotheses, not established):**
+  - the 2020 retail and options boom brought heavy, fast attention to earnings, so prices finish adjusting sooner;
+  - systematic funds arbitraged a well-known anomaly;
+  - survivorship inflated the pre-2020 numbers (§12), which would make the "collapse" partly an artefact of selection weakening over time.
+
+![break](../results/fig_long_drift_break.png)
 
 ## Threats to validity (in order of importance)
 1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years, and (§12) makes bad-news moves look like they reverse. Mitigations: per-period estimates, short horizons, and the no-news placebo. A clean fix needs delisted-firm prices (CRSP).
@@ -167,6 +199,8 @@ If survivorship drove the good-news drift, large *no-news* up-moves at the same 
 - Asymmetric drift, short-sale constraints ([Bocconi](https://accounting.unibocconi.eu/sites/default/files/files/media/attachments/abstract20110707105444.pdf); [ScienceDirect](https://www.sciencedirect.com/science/article/abs/pii/S0278425413000677)); order-flow imbalance and asymmetric drift ([LJMU](https://researchonline.ljmu.ac.uk/id/eprint/23092/1/Asymmetric%20post%20earnings%20announcement%20drift%20and%20order%20flow%20imbalance%20The%20impact%20on%20stock%20market%20returns.pdf))
 - Thomas & Zhang (2008), *Overreaction to Intra-industry Information Transfers?* ([JAR](https://ideas.repec.org/a/bla/joares/v46y2008i4p909-940.html)); decay: Chung, Hrazdil & Trottier (2015) ([JBF](https://econpapers.repec.org/RePEc:eee:jbfina:v:60:y:2015:i:c:p:153-167))
 - Hou (2007), industry information diffusion ([RFS](https://ideas.repec.org/a/oup/rfinst/v20y2007i4p1113-1138.html))
+- Lee, Mucklow & Ready (1993), spreads and depths around earnings ([RFS](https://econpapers.repec.org/RePEc:oup:rfinst:v:6:y:1993:i:2:p:345-74)); Krinsky & Lee (1996) ([JF](https://ideas.repec.org/a/bla/jfinan/v51y1996i4p1523-35.html)); Yohn (1998) ([RQFA](https://ideas.repec.org/a/kap/rqfnac/v11y1998i2p165-82.html))
+- Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
 - Lerman & Livnat (2010), *The New Form 8-K Disclosures* ([NYU](https://archive.nyu.edu/bitstream/2451/27579/2/SSRN-id1126816.pdf))
 - Brandt, Kishore, Santa-Clara & Venkatachalam, *Earnings Announcements are Full of Surprises* ([NYU](https://archive.nyu.edu/bitstream/2451/27578/2/SSRN-id1122463.pdf); [Quantpedia summary](https://quantpedia.com/strategies/post-earnings-announcement-effect/))
 - Siano (2025), LLM reading of earnings disclosures ([Management Science](https://ideas.repec.org/a/inm/ormnsc/v71y2025i11p9831-9855.html)); press-release structure ([arXiv 2509.24254](https://arxiv.org/abs/2509.24254)); guidance signals with LLMs ([arXiv 2612.17923](https://arxiv.org/html/2612.17923))
