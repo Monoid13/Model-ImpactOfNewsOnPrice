@@ -20,6 +20,7 @@ python src/long/fetch_xbrl.py && python src/long/sue.py && python src/long/fig_d
 python src/long/item_study.py
 python src/long/liquidity.py && python src/long/drift_break.py
 python src/macro/fetch_macro.py && python src/macro/macro_study.py && python src/macro/fig_beta.py
+python src/long/fetch_shortvol.py && python src/long/shortvol_study.py
 cd src/real && python intraday_spillover.py
 ```
 
@@ -149,6 +150,7 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
 - Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
 - Savor & Wilson (2013), macro announcement premium, JFQA; Savor & Wilson (2014), *Asset Pricing: A Tale of Two Days*, JFE (cited from memory)
 - Lucca & Moench (2015), *The Pre-FOMC Announcement Drift* ([NY Fed SR512](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf)); [Liberty Street Economics 2018 update](https://libertystreeteconomics.newyorkfed.org/2018/11/the-pre-fomc-announcement-drift-more-recent-evidence.html)
+- Engelberg, Reed & Ringgenberg (2012), *How Are Shorts Informed?* ([JFE](https://ideas.repec.org/a/eee/jfinec/v105y2012i2p260-278.html)); Boehmer, Jones & Zhang, daily shorting flows ([NY Fed conference](https://www.newyorkfed.org/medialibrary/media/research/conference/2010/cb/Boehmer_Jones_Zhang1.pdf)); Zhu (2024) via [Alpha Architect](https://alphaarchitect.com/2024/06/short-positions/); Diether, Lee & Werner ([NBER conf.](https://users.nber.org/~confer/2005/mmf05/werner.pdf)); Christophe, Ferri & Angel (2004), cited via later papers ([Christophe & Hsieh summary](https://www.wallstreethorizon.com/news/christophe-hsieh))
 - Lerman & Livnat (2010) also find good news in 8-Ks generates larger event-date reactions than bad news, which they attribute to management releasing good news earlier.
 
 ### 12. Survivorship placebo: is the good-news drift an artefact?
@@ -209,6 +211,26 @@ Calendars: 175 scheduled FOMC meetings (federalreserve.gov, 2005–2026), 226 Em
 
 ![beta](../results/fig_macro_beta.png)
 
+### 16. Who trades on news? Short selling around earnings (FINRA Reg SHO, 2018–2026)
+FINRA's daily short-sale volume for every stock (public CDN files from Aug 2018; 1.77M firm-days), matched to 19,463 earnings events. Short ratio = short / total volume reported to FINRA (off-exchange trades; mean 48%, including market makers' liquidity-providing short sales). "Abnormal" = minus the firm's own mean over sessions −60..−20 (`src/long/fetch_shortvol.py`, `src/long/shortvol_study.py`, `results/long_shortvol.txt`).
+- **Short sellers partly anticipate the direction of earnings news:**
+  - abnormal shorting in days −5..−1 predicts a lower announcement reaction: **−11.6 bps per sd (t = −2.25)**; **−12.2 bps (t = −2.35)** controlling for the prior 5-day return, which itself has no effect;
+  - least-shorted fifth of stocks +27 bps on average, most-shorted fifth −4 bps;
+  - the effect on the *probability* of bad news is weaker (t = 1.5), and pre-event shorting does not predict the *size* of the move (t = −0.9).
+  - This is the mirror image of §13: **total volume anticipates how big the news will be; short volume anticipates which way.** It is consistent with Christophe, Ferri & Angel (2004), though weak, and with Engelberg, Reed & Ringgenberg's (2012) "weak evidence of anticipation".
+- **Shorting reacts to the news but does not predict the drift:**
+  - abnormal short ratio jumps **+4.0 pp on bad-news days** (+1.5 pp on good-news days) and is back near zero the next day;
+  - shorting on day 0 or day 1 does not predict the drift over days 2–5 or 2–20 (all |t| < 1.3).
+  - Engelberg et al.'s "short sellers profit from processing news" does not show up in this large-cap, post-2018 sample.
+- **Outside earnings, the daily short ratio predicts returns:**
+  - abnormal short ratio today predicts the next day's abnormal return at **−2.1 bps per sd (t = −4.6)** and the next 5 days at **−4.0 bps (t = −4.1)**;
+  - it survives controlling for same-day return reversal (−1.9, t = −4.1; −3.4, t = −3.4);
+  - the least-shorted decile earns +9 bps over the next week and the most-shorted −4 bps. That is consistent with the daily-shorting literature (Diether, Lee & Werner; Boehmer, Jones & Zhang; Zhu 2024), but a ~13 bps weekly spread is small next to trading costs.
+- **Caveats:**
+  - FINRA short volume covers off-exchange trades only, and much of it is market-making, so it is a noisy proxy for informed shorting (exchange-level data or short interest would be cleaner);
+  - the sample is 2018–2026 only;
+  - many tests have been run across this study, so t ≈ 2.3 is suggestive.
+
 ## Threats to validity (in order of importance)
 1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years, and (§12) makes bad-news moves look like they reverse. Mitigations: per-period estimates, short horizons, and the no-news placebo. A clean fix needs delisted-firm prices (CRSP).
 2. **Open-price noise in daily data** biases day-0 continuation toward reversal. Handled with the no-news placebo and the 9:35 design.
@@ -228,6 +250,7 @@ Calendars: 175 scheduled FOMC meetings (federalreserve.gov, 2005–2026), 226 Em
 - Corwin & Schultz (2012), high-low spread estimator ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:67:y:2012:i:2:p:719-760)); critique and the close-high-low alternative cited in MPRA working papers ([MPRA 81512](https://mpra.ub.uni-muenchen.de/81512/9/MPRA_paper_81512.pdf))
 - Savor & Wilson (2013), macro announcement premium, JFQA; Savor & Wilson (2014), *Asset Pricing: A Tale of Two Days*, JFE (cited from memory)
 - Lucca & Moench (2015), *The Pre-FOMC Announcement Drift* ([NY Fed SR512](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr512.pdf)); [Liberty Street Economics 2018 update](https://libertystreeteconomics.newyorkfed.org/2018/11/the-pre-fomc-announcement-drift-more-recent-evidence.html)
+- Engelberg, Reed & Ringgenberg (2012), *How Are Shorts Informed?* ([JFE](https://ideas.repec.org/a/eee/jfinec/v105y2012i2p260-278.html)); Boehmer, Jones & Zhang, daily shorting flows ([NY Fed conference](https://www.newyorkfed.org/medialibrary/media/research/conference/2010/cb/Boehmer_Jones_Zhang1.pdf)); Zhu (2024) via [Alpha Architect](https://alphaarchitect.com/2024/06/short-positions/); Diether, Lee & Werner ([NBER conf.](https://users.nber.org/~confer/2005/mmf05/werner.pdf)); Christophe, Ferri & Angel (2004), cited via later papers ([Christophe & Hsieh summary](https://www.wallstreethorizon.com/news/christophe-hsieh))
 - Lerman & Livnat (2010), *The New Form 8-K Disclosures* ([NYU](https://archive.nyu.edu/bitstream/2451/27579/2/SSRN-id1126816.pdf))
 - Brandt, Kishore, Santa-Clara & Venkatachalam, *Earnings Announcements are Full of Surprises* ([NYU](https://archive.nyu.edu/bitstream/2451/27578/2/SSRN-id1122463.pdf); [Quantpedia summary](https://quantpedia.com/strategies/post-earnings-announcement-effect/))
 - Siano (2025), LLM reading of earnings disclosures ([Management Science](https://ideas.repec.org/a/inm/ormnsc/v71y2025i11p9831-9855.html)); press-release structure ([arXiv 2509.24254](https://arxiv.org/abs/2509.24254)); guidance signals with LLMs ([arXiv 2612.17923](https://arxiv.org/html/2612.17923))
