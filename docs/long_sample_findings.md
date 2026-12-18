@@ -16,6 +16,8 @@ python src/long/event_study_daily.py
 python src/long/robustness.py
 python src/long/spillover.py
 python src/long/text_long.py
+python src/long/fetch_xbrl.py && python src/long/sue.py && python src/long/fig_drift_decay.py
+python src/long/item_study.py
 cd src/real && python intraday_spillover.py
 ```
 
@@ -114,8 +116,44 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
   - The text-based opportunity, if any, is *intraday on day 0*, which needs low latency. It is not a multi-day drift.
 - Within good-news events, guidance raisers drift slightly more over days 1–5 (+17.9 vs +14.1 bps), a difference too small to be significant.
 
+### 10. Fundamental surprise (SUE from SEC XBRL) vs the price reaction, 2010–2026
+- **Data:** quarterly diluted EPS for every filer from SEC XBRL "frames" (500k facts). SUE = (EPS_q − EPS_{q−4}) / std of prior changes (Bernard & Thomas). Matched to 24,957 earnings events (`src/long/sue.py`, `results/long_sue.txt`).
+- **Prices respond to the fundamental surprise:** top-minus-bottom SUE decile = **+212 bps on the announcement day (t = 11.8)**, rising from +190 (2010–14) to +258 bps (2024–26).
+  - But the rank correlation of SUE with the reaction is only **0.10**. A seasonal-random-walk EPS surprise explains little of the price move; expectations, guidance and the rest of the release dominate (consistent with the guidance result in §9).
+- **Classic PEAD is weak in large caps:** D10−D1 drift over 60 days = +42 bps (t = 1.2), and **−4 bps in 2024–26**. This matches Martineau (2022), "Rest in Peace PEAD", with a fundamental measure rather than a price-based one.
+- **Horse race, drift on [SUE rank, R0 rank]:**
+  - **SUE beats the price reaction** up to 20 days: d1 SUE +17 bps (t = 3.4) vs R0 +6 (t = 1.0); d1_20 SUE +54 (t = 3.1) vs R0 +34 (t = 1.7). This is the opposite of Brandt et al. (2008) at short horizons; at 60 days R0 takes over.
+  - **But only until 2019:** SUE 20-day effect +81 bps (2010–14, t = 3.0), **+138 bps (2015–19, t = 5.6)**, then −9 (2020–23) and −20 (2024–26), both insignificant.
+- **When fundamentals and price agree on good news, it drifts. Or rather, it used to** (fig. `fig_long_drift_decay.png`):
+  - good SUE + good price: 20-day drift **+71 bps (2010–14, t = 2.8), +133 bps (2015–19, t = 6.7)**, then +28 (2020–23, n.s.) and −22 (2024–26).
+  - bad SUE + bad price: next-day continuation before 2020 (−17 to −20 bps, t ≈ −2 to −2.5), gone after.
+- **When they disagree, price wins:**
+  - good SUE + bad price: no 60-day recovery (−9 bps), only a small days 1–5 bounce (+19 bps, t = 1.9);
+  - bad SUE + good price: no reversal (+25 bps over 60 days, n.s.).
+  - The market's reading of the full release beats backward-looking EPS arithmetic.
+
+![decay](../results/fig_long_drift_decay.png)
+
+### 11. News beyond earnings: 8-K item taxonomy (2005–2026)
+81,653 single-item, non-earnings 8-Ks, with no earnings within ±2 sessions (`src/long/item_study.py`, `results/long_items.txt`).
+- **On the filing day most items barely move large-cap prices:** median |reaction| is 0.9–1.6× a normal day.
+  - The largest are unregistered equity sales (1.56×, dilution), restructuring (1.35×), debt-acceleration triggers (1.31×), delisting notices (1.29×) and restatements / item 4.02 (1.25×).
+  - Over the 5-day window ending on the filing day the multiples are 1.45–2.25×: part of the news reaches prices before the 8-K, which may be filed up to 4 business days after the event.
+- **Direction:** most item means are insignificant at the filing date. The exception is **officer/director changes (5.02): −6.7 bps (t = −4.9)** over 19,341 filings. Impairments (2.06) are −27 bps (t = −1.7) and delisting notices −18 bps (n.s.).
+- **No reliable drift after non-earnings news:** pooled 20-day slope on the reaction ≈ 0 for good and bad news. "Other events" (8.01) drift −13 bps (t = −2.7), but with ~20 items tested that is within multiple-testing noise.
+- **Strategic timing is visible in the data:** mean reaction is **+4.7 bps for intraday filings (t = 3.4), −2.4 bps after the close (t = −2.3), −3.1 bps on Friday nights**. Better news goes out during trading hours and worse news after them, matching deHaan, Shevlin & Thornock and Patell & Wolfson.
+  - Bad-news items are more often filed after the close: delisting notices 78% (20% on Friday nights), restatements 76%, versus 43% for Reg FD disclosures.
+  - Lerman & Livnat (2010) also find good news in 8-Ks generates larger event-date reactions than bad news, which they attribute to management releasing good news earlier.
+
+### 12. Survivorship placebo: is the good-news drift an artefact?
+If survivorship drove the good-news drift, large *no-news* up-moves at the same firms should drift too.
+- **No-news up-moves:** 20-day slope −0.06 (t = −0.6), vs **+0.045 (t = 2.5) after good earnings news**. The 20-day result is not a survivorship artefact. At 60 days, no-news up-moves lean positive in 2005–14 (+0.45, t = 1.5), so the 60-day good-news figure (+0.095) is partly inflated.
+- **No-news down-moves *reverse*:** 60-day slope −0.48 (t = −2.2), mostly in 2005–14 (−0.84, t = −2.4). That is the survivorship signature: firms that fell and recovered are the ones in today's universe.
+  - **This means "bad news doesn't drift" is partly caused by survivorship.** Relative to the placebo, bad earnings news *does* show continuation.
+  - So the H1 asymmetry is weaker than the raw numbers suggest and should not be treated as established without delisted-firm data.
+
 ## Threats to validity (in order of importance)
-1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years. Mitigations: per-period estimates and short horizons. A clean fix needs delisted-firm prices (CRSP).
+1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years, and (§12) makes bad-news moves look like they reverse. Mitigations: per-period estimates, short horizons, and the no-news placebo. A clean fix needs delisted-firm prices (CRSP).
 2. **Open-price noise in daily data** biases day-0 continuation toward reversal. Handled with the no-news placebo and the 9:35 design.
 3. **Event timing:** the 8-K can lag the press release, so timing-suspect events (11–17%) were dropped. Residual misclassification dilutes day-0 effects toward zero.
 4. **No analyst consensus data:** the return-based news measure confounds news with noise. This is standard, but it means "drift" partly measures noise-trading reversal and continuation.
@@ -129,5 +167,7 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
 - Asymmetric drift, short-sale constraints ([Bocconi](https://accounting.unibocconi.eu/sites/default/files/files/media/attachments/abstract20110707105444.pdf); [ScienceDirect](https://www.sciencedirect.com/science/article/abs/pii/S0278425413000677)); order-flow imbalance and asymmetric drift ([LJMU](https://researchonline.ljmu.ac.uk/id/eprint/23092/1/Asymmetric%20post%20earnings%20announcement%20drift%20and%20order%20flow%20imbalance%20The%20impact%20on%20stock%20market%20returns.pdf))
 - Thomas & Zhang (2008), *Overreaction to Intra-industry Information Transfers?* ([JAR](https://ideas.repec.org/a/bla/joares/v46y2008i4p909-940.html)); decay: Chung, Hrazdil & Trottier (2015) ([JBF](https://econpapers.repec.org/RePEc:eee:jbfina:v:60:y:2015:i:c:p:153-167))
 - Hou (2007), industry information diffusion ([RFS](https://ideas.repec.org/a/oup/rfinst/v20y2007i4p1113-1138.html))
+- Lerman & Livnat (2010), *The New Form 8-K Disclosures* ([NYU](https://archive.nyu.edu/bitstream/2451/27579/2/SSRN-id1126816.pdf))
+- Brandt, Kishore, Santa-Clara & Venkatachalam, *Earnings Announcements are Full of Surprises* ([NYU](https://archive.nyu.edu/bitstream/2451/27578/2/SSRN-id1122463.pdf); [Quantpedia summary](https://quantpedia.com/strategies/post-earnings-announcement-effect/))
 - Siano (2025), LLM reading of earnings disclosures ([Management Science](https://ideas.repec.org/a/inm/ormnsc/v71y2025i11p9831-9855.html)); press-release structure ([arXiv 2509.24254](https://arxiv.org/abs/2509.24254)); guidance signals with LLMs ([arXiv 2612.17923](https://arxiv.org/html/2612.17923))
 - Day-0 trading and declining drift ([Columbia](https://business.columbia.edu/sites/default/files-efs/imce-uploads/LYLE%20LRSY_April_18_2018.pdf))
