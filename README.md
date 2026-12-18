@@ -2,6 +2,7 @@
 
 How does news move stock prices at high frequency?
 
+- `docs/long_sample_findings.md`: **22-year out-of-sample test (2005–2026)**: 54k earnings 8-Ks × daily prices; speed of price discovery over time, day-0 continuation (with an open-price-noise correction), good- vs bad-news drift, regime and attention effects, industry information transfer with a 5-minute intraday propagation clock.
 - `docs/real_data_findings.md`: **real-data results**. 1,566 SEC 8-K events × intraday bars for 745 US firms: speed of price discovery, asymmetric post-earnings drift, a tradable test with costs, and text (tone vs. guidance) features.
 - `docs/interview_prep.md`: pitch, theory to know cold, numbers to memorise, hard questions with answers.
 - `docs/research_review.md`: a sourced literature review (speed, leakage, LLMs and look-ahead bias, novelty, attention, propagation, options, Hawkes/agent models, data) with a ranked list of research ideas.

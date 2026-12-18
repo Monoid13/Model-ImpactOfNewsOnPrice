@@ -1,0 +1,124 @@
+# Long-Sample Findings (2005–2026): Testing the One-Season Results Out of Sample
+
+The intraday study (`docs/real_data_findings.md`) covered one earnings season (Oct–Dec 2026). This study tests its claims, and hypotheses from the literature, on **22 years of daily data**:
+
+- every 8-K in EDGAR's full history for the 1,000 largest filers (202,986 filings);
+- daily split- and dividend-adjusted open and close since 2004;
+- **54,132 earnings 8-Ks** (item 2.02) across 743 firms;
+- 40,653 announcer–industry-peer events;
+- a new 5-minute intraday "propagation clock" for the 2026 season.
+
+Reproduce:
+
+```bash
+python src/long/fetch_long.py --n-firms 1000
+python src/long/event_study_daily.py
+python src/long/robustness.py
+python src/long/spillover.py
+python src/long/text_long.py
+cd src/real && python intraday_spillover.py
+```
+
+Raw output: `results/long_event_study.txt`, `long_robustness.txt`, `long_spillover.txt`, `long_text.txt`, `intraday_spillover.txt`.
+
+## Design
+
+| Choice | Why |
+|---|---|
+| Gap = ln(O_t/C_{t−1}), intraday = ln(C_t/O_t), from adjusted daily prices | Splits the reaction into "before the open" and "during day 0" |
+| Abnormal = raw − same-day mean of universe firms with no earnings within ±1 day | A date fixed effect; avoids the biased intraday betas (Epps effect) found in the first study |
+| News measure = announcement return R0 (gap + day-0 intraday) | Return-based drift (Chan, Jegadeesh & Lakonishok 1996; Brandt et al. 2008); no paid analyst data needed |
+| Event day from EDGAR acceptance time; drop "timing-suspect" events (volume peaked the day *before*) | Older firms often filed the 8-K hours after the press release. The share of suspect events fell from 17% (2005–09) to 11% (2025–26) |
+| Standard errors clustered by date + year-by-year slopes (Fama-MacBeth-style) | Announcements cluster in earnings season |
+| Placebos on no-news days | Separates news effects from microstructure artefacts |
+
+Main sample: **42,569 overnight, timing-consistent earnings events**.
+
+## Results
+
+### 1. Disclosure timing has changed
+Intraday earnings 8-Ks fell from **21.5% (2005–09) to 2.1% (2025–26)**. Nearly every large firm now reports before the open or after the close, split about evenly.
+
+### 2. Price discovery is getting faster: more of the move happens before the open
+- The median share of the day-0 move already in the opening gap rose from **46–51% (2005–09) to 55–60% (2024–26)**: +3.2 percentage points per decade (fig. `fig_long_speed.png`).
+- In excess-variance terms, the open's share of the day-0 reaction rose from 57% to 71%.
+- This is consistent with growing after-hours and pre-market trading and with Martineau (2022).
+
+![speed](../results/fig_long_speed.png)
+
+### 3. After the open, prices keep moving in the news direction (day-0 under-reaction)
+- **Pitfall found:** a naive regression of open→close on the gap is biased toward *reversal* by noise in the opening print, since an error in the open enters the gap as +e and the intraday return as −e. The proof: big **no-news** gaps "reverse" by 15–26% (t ≈ −3 to −4).
+  - So the apparent "attention-driven open reversal" (Berkman et al. 2012) in this data is an artefact, and I discarded it.
+- **Correction:** subtract the same-year slope on no-news days. Net continuation after the open:
+  - **good news +0.11 (t=4.2)**, **bad news +0.20 (t=7.7)**;
+  - positive in most of the 22 years; **2026 ranks 10th/22 (good) and 16th/22 (bad), i.e. typical** (fig. `fig_long_day0_continuation.png`).
+  - This net figure is an upper bound, because no-news gaps also revert for liquidity reasons.
+- **A cleaner check that never uses the opening print** (2026, 5-min bars): 9:35→close regressed on prev close→9:35 gives **+0.12 (t=2.4) for good earnings news**, ≈0 for bad news, and ≈0 for no-news moves.
+
+![day0](../results/fig_long_day0_continuation.png)
+
+### 4. After day 0, only good news drifts (H1 asymmetry), and it is fading
+| Horizon (from D close) | good news slope on R0 | bad news slope on R0 |
+|---|---|---|
+| next day | +0.014 (t=2.5) | +0.006 (t=1.2) |
+| days 1–5 | +0.015 (t=1.5) | −0.001 (t=−0.1) |
+| days 1–20 | **+0.045 (t=2.5)** | +0.007 (t=0.4) |
+| days 1–60 | **+0.095 (t=3.1)** | +0.007 (t=0.3) |
+
+- Year-by-year, the good-news 20-day slope is positive in **77% of years** (Fama-MacBeth t = 2.4). The bad-news slope is positive in 50% of years (t = 0.7).
+- **By period:** good-news drift peaks in 2015–19 (20-day slope +0.10, t = 3.3). It is not significant after 2020 except at the **next-day** horizon (2024–26: +0.027, t = 2.2). That fits "PEAD is fading in large caps".
+- **This contradicts most of the literature, where bad news drifts more** (short-sale constraints, disagreement; Hou 2007 for industry lead-lag). Possible reasons:
+  - **(a) Survivorship:** the universe is *today's* 1,000 largest firms, so firms that kept rising after good news are over-represented in older data. This is the main threat. The asymmetry is weakest in recent years, where the bias is smallest.
+  - **(b) Large caps:** they are easy to short, so bad news is priced quickly.
+- **Tradable:** buying top-quintile reactions at the D close earns +9 bps the next day (t = 2.9) and +39 bps over 20 days (t = 3.9), before costs. The next-day trade is below realistic round-trip costs; the 20-day number is exposed to survivorship.
+
+### 5. Market regime changes the asymmetry (H7)
+- After a **down market** (prior 20 days): good news continues (+0.031, t = 1.8) and **bad news reverses** (−0.047, t = −2.6).
+- After an **up market**: bad news continues (+0.029, t = 2.4).
+- High vs. low VIX: no significant difference.
+- So which side drifts depends on the market state. That may explain why single-season studies (including mine) disagree with each other.
+
+### 6. Attention effects: Friday and busy days (H2, H3)
+- **Immediate response is weaker on Fridays** (median |R0| 256 vs 330 bps) and on **busy days** (308 vs 327 bps). This matches DellaVigna & Pollet (2009) and Hirshleifer, Lim & Teoh (2009).
+- **Delayed response:** the interactions with R0 are positive, as predicted, but not significant (Friday +0.017, t = 0.4; busy +0.017, t = 0.8). Only 6% of large-cap earnings 8-Ks are filed on Fridays.
+- So the inattention effect shows up in the immediate reaction but not clearly in the delayed one, for large caps.
+
+### 7. The earnings announcement premium looks like a survivorship artefact here (H6)
+- The announcement-window abnormal return is +26 bps overall (pre-5-day +9, gap +10, intraday +7; all t > 3).
+- But it **shrinks from +32 bps (2005–09, t = 4.1) to +5 bps (2024–26, t = 0.6)**. That pattern fits survivorship bias, or the documented "disappearing" premium, so I don't treat it as a robust effect in this sample.
+
+### 8. Industry information transfer: large on day 0, gone after
+| Peer response to the announcer's R0 | slope (t) |
+|---|---|
+| peer opening gap on D | +0.016 (22.6) |
+| peer open→close on D | **+0.028 (27.7)** |
+| peer next day | +0.001 (1.0) |
+| peer D+2..D+5 | −0.001 (−0.5); bad news −0.007 (−2.2) |
+
+- Peers move about **4.4 bps per 100 bps** of the announcer's day-0 move, all on day 0.
+- In daily data, about **two-thirds of the peer response comes during the session**, not at the open. The announcer's overnight gap predicts the peers' intraday move even controlling for the peers' own gap (+0.011, t = 10.8): **slow diffusion within the day**.
+- **Peers increasingly react at the open:** their gap response rose from 0.009 (2005–09) to 0.022 (2024–26).
+- **Intraday clock, 2026 (5-min bars, 648 announcers):** peers price **81% of the transfer at the opening print, 93% by 9:35, about 100% by 11:00**. After 9:35 the announcer's gap no longer predicts peer returns (t = −0.9). The day-0 catch-up visible in 22 years of daily data has **compressed to roughly five minutes** in 2026.
+- **Bad-news transfer slightly over-reacts:** peers of bottom-quintile announcers recover 8.5 bps over D+2..D+5 (t = 3.6).
+- **No late-announcer over-reaction** (Thomas & Zhang 2008): the transfer-day move does not predict the late announcer's own reaction (t = 0.5, n = 181,811). That fits Chung, Hrazdil & Trottier (2015), who found the anomaly decayed.
+
+### 9. Text across 22 years
+See the section added below once `text_long.py` completes.
+
+## Threats to validity (in order of importance)
+1. **Survivorship:** the universe is selected on today's size. It biases long-horizon drift and the announcement premium upward in older years. Mitigations: per-period estimates and short horizons. A clean fix needs delisted-firm prices (CRSP).
+2. **Open-price noise in daily data** biases day-0 continuation toward reversal. Handled with the no-news placebo and the 9:35 design.
+3. **Event timing:** the 8-K can lag the press release, so timing-suspect events (11–17%) were dropped. Residual misclassification dilutes day-0 effects toward zero.
+4. **No analyst consensus data:** the return-based news measure confounds news with noise. This is standard, but it means "drift" partly measures noise-trading reversal and continuation.
+5. **Multiple testing:** about 60 regressions. Results with |t| < 3 are suggestive. The robust ones are the speed trend, day-0 transfer, good-news drift in 2005–19, and the no-news placebo.
+
+## Sources (beyond the earlier reviews)
+- Hirshleifer, Lim & Teoh (2009), *Driven to Distraction* ([JF](https://econpapers.repec.org/RePEc:bla:jfinan:v:64:y:2009:i:5:p:2289-2325))
+- DellaVigna & Pollet (2009), Friday announcements ([NBER w11683](https://nber.org/papers/w11683))
+- Berkman, Koch, Tuttle & Zhang (2012), *Paying Attention* ([JFQA](https://www.cambridge.org/core/journals/journal-of-financial-and-quantitative-analysis/article/paying-attention-overnight-returns-and-the-hidden-cost-of-buying-at-the-open/F9AAD159B512C651F09D5D52011D88E0))
+- Frazzini & Lamont (2007), earnings announcement premium ([NYU](https://pages.stern.nyu.edu/~afrazzin/pdf/The%20earnings%20announcement%20premium%20and%20trading%20volume%20-%20Frazzini%20and%20Lamont.pdf)); the disappearing premium ([IIMB](https://www.iimb.ac.in/ARC2020/Papers/The_Disappearing_Earnings_Announcement_Premium.pdf))
+- Asymmetric drift, short-sale constraints ([Bocconi](https://accounting.unibocconi.eu/sites/default/files/files/media/attachments/abstract20110707105444.pdf); [ScienceDirect](https://www.sciencedirect.com/science/article/abs/pii/S0278425413000677)); order-flow imbalance and asymmetric drift ([LJMU](https://researchonline.ljmu.ac.uk/id/eprint/23092/1/Asymmetric%20post%20earnings%20announcement%20drift%20and%20order%20flow%20imbalance%20The%20impact%20on%20stock%20market%20returns.pdf))
+- Thomas & Zhang (2008), *Overreaction to Intra-industry Information Transfers?* ([JAR](https://ideas.repec.org/a/bla/joares/v46y2008i4p909-940.html)); decay: Chung, Hrazdil & Trottier (2015) ([JBF](https://econpapers.repec.org/RePEc:eee:jbfina:v:60:y:2015:i:c:p:153-167))
+- Hou (2007), industry information diffusion ([RFS](https://ideas.repec.org/a/oup/rfinst/v20y2007i4p1113-1138.html))
+- Siano (2025), LLM reading of earnings disclosures ([Management Science](https://ideas.repec.org/a/inm/ormnsc/v71y2025i11p9831-9855.html)); press-release structure ([arXiv 2509.24254](https://arxiv.org/abs/2509.24254)); guidance signals with LLMs ([arXiv 2612.17923](https://arxiv.org/html/2612.17923))
+- Day-0 trading and declining drift ([Columbia](https://business.columbia.edu/sites/default/files-efs/imce-uploads/LYLE%20LRSY_April_18_2018.pdf))
