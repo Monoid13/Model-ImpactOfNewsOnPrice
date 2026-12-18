@@ -1,4 +1,4 @@
-# Model-NewsOnHFT
+# Model-ImpactOfNewsOnPrice
 
 How fast do stock prices react to earnings news, and do they keep drifting afterwards? An event study of 28,514 earnings announcements by large US companies, 2005–2026, using free data from SEC EDGAR and Yahoo Finance.
 
