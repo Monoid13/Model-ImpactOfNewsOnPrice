@@ -116,8 +116,8 @@ Stratified random sample of **8,797 press releases** (Exhibit 99; up to 400 per 
   - The text-based opportunity, if any, is *intraday on day 0*, which needs low latency. It is not a multi-day drift.
 - Within good-news events, guidance raisers drift slightly more over days 1–5 (+17.9 vs +14.1 bps), a difference too small to be significant.
 
-### 10. Fundamental surprise (SUE from SEC XBRL) vs the price reaction, 2010–2026
-- **Data:** quarterly diluted EPS for every filer from SEC XBRL "frames" (500k facts). SUE = (EPS_q − EPS_{q−4}) / std of prior changes (Bernard & Thomas). Matched to 24,957 earnings events (`src/long/sue.py`, `results/long_sue.txt`).
+### 10. Fundamental surprise (SUE from SEC XBRL) vs the price reaction, 2011–2026
+- **Data:** quarterly diluted EPS for every filer from SEC XBRL "frames" (500k facts). SUE = (EPS_q − EPS_{q−4}) / std of prior changes (Bernard & Thomas). Matched to 24,957 earnings events (689 firms, 2011–2026; the first period bucket "2010–14" therefore covers 2011–14) (`src/long/sue.py`, `results/long_sue.txt`).
 - **Prices respond to the fundamental surprise:** top-minus-bottom SUE decile = **+212 bps on the announcement day (t = 11.8)**, rising from +190 (2010–14) to +258 bps (2024–26).
   - But the rank correlation of SUE with the reaction is only **0.10**. A seasonal-random-walk EPS surprise explains little of the price move; expectations, guidance and the rest of the release dominate (consistent with the guidance result in §9).
 - **Classic PEAD is weak in large caps:** D10−D1 drift over 60 days = +42 bps (t = 1.2), and **−4 bps in 2024–26**. This matches Martineau (2022), "Rest in Peace PEAD", with a fundamental measure rather than a price-based one.
